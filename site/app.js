@@ -1,3 +1,17 @@
+function changeTheme(update) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) {
+    update();
+  } else if (document.startViewTransition) {
+    // A second click can supersede the first capture before it is ready.
+    document.startViewTransition(update).ready.catch((error) => {
+      if (error.name !== "AbortError") console.warn(error);
+    });
+  } else {
+    root.classList.add("theme-fade");
+    update();
+    setTimeout(() => root.classList.remove("theme-fade"), 400);
+  }
+}
 const root = document.documentElement;
 const media = matchMedia("(prefers-color-scheme: dark)");
 const theme = document.querySelector("#theme");
@@ -10,9 +24,7 @@ function applyTheme() {
     (root.dataset.theme ? (dark ? "深色" : "浅色") : "跟随系统") +
     "，点击切换";
   theme.setAttribute("aria-label", theme.title);
-  document
-    .querySelectorAll('source[srcset="/art/lake-night.svg"]')
-    .forEach((s) => (s.media = dark ? "all" : "not all"));
+  root.style.colorScheme = dark ? "dark" : "light";
   document.querySelector(".giscus-frame")?.contentWindow.postMessage(
     {
       giscus: { setConfig: { theme: dark ? "dark" : "light" } },
@@ -22,16 +34,21 @@ function applyTheme() {
   return dark;
 }
 applyTheme();
-media.addEventListener("change", applyTheme);
+media.addEventListener("change", () => {
+  if (root.dataset.theme) applyTheme();
+  else changeTheme(applyTheme);
+});
 theme.onclick = () => {
-  const dark = applyTheme();
-  if (root.dataset.theme && dark !== media.matches) delete root.dataset.theme;
-  else root.dataset.theme = dark ? "light" : "dark";
-  try {
-    if (root.dataset.theme) localStorage.theme = root.dataset.theme;
-    else localStorage.removeItem("theme");
-  } catch {}
-  applyTheme();
+  changeTheme(() => {
+    const dark = applyTheme();
+    if (root.dataset.theme && dark !== media.matches) delete root.dataset.theme;
+    else root.dataset.theme = dark ? "light" : "dark";
+    try {
+      if (root.dataset.theme) localStorage.theme = root.dataset.theme;
+      else localStorage.removeItem("theme");
+    } catch {}
+    applyTheme();
+  });
 };
 
 const search = document.querySelector("#search");
