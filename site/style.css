@@ -97,7 +97,7 @@ header svg {
 }
 .brand img {
   border-radius: 50%;
-  background: #ffda83;
+  background: light-dark(transparent, white);
 }
 nav {
   gap: 27px;
@@ -470,7 +470,7 @@ h1,
   }
 }
 body:has(.reading) {
-  max-width: calc(1100px + 10%);
+  max-width: calc(1000px + 10%);
 }
 .reading {
   margin-top: 40px;
@@ -482,7 +482,7 @@ body:has(.reading) {
 }
 .reading:has(.outline) {
   display: grid;
-  grid-template-columns: minmax(232px, 28%) minmax(0, 1fr);
+  grid-template-columns: minmax(160px, 18%) minmax(0, 1fr);
   gap: 5%;
 }
 .outline {
@@ -498,60 +498,48 @@ body:has(.reading) {
   padding: 0;
 }
 .outline summary {
-  font-weight: 650;
-  padding: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+  padding-bottom: 8px;
   line-height: 26px;
 }
 .outline small {
-  float: right;
-  font-size: 12px;
-  line-height: 26px;
+  font: inherit;
 }
 .tree {
   max-height: calc(100dvh - 110px);
   overflow: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding-right: 4px;
+  border-left: 1px solid var(--rule);
 }
 .tree ol {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
 }
 .tree ol ol {
   padding-left: 12px;
-  margin-left: 10px;
-  border-left: 1px solid var(--rule);
 }
 .tree a {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--muted);
-  margin: 2px 0;
-  padding: 6px 9px;
-  border-radius: 6px;
-}
-.tree span {
+  display: block;
   white-space: nowrap;
-  font:
-    12px ui-monospace,
-    monospace;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 4px 10px;
+  margin: 0;
 }
-.tree > ol > li > a {
-  font-weight: 600;
-  color: var(--ink);
-}
-.tree a:is(:hover, [aria-current]) {
-  background: var(--soft);
+.tree a:hover,
+.tree a:focus-visible {
+  text-decoration: underline;
   color: var(--link);
-  text-decoration: none;
+  text-underline-offset: 3px;
 }
 .tree a[aria-current] {
-  box-shadow: inset 3px 0 var(--link);
+  box-shadow: inset 2px 0 var(--link);
+  color: var(--link);
 }
 .prose [id] {
   scroll-margin-top: 35px;
@@ -569,6 +557,10 @@ body:has(.reading) {
   }
   .outline summary {
     padding: 11px 0;
+  }
+  .tree a {
+    white-space: normal;
+    padding-block: 7px;
   }
   .tree {
     max-height: 58dvh;

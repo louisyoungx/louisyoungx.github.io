@@ -236,22 +236,21 @@ function outline(headings) {
     headings.length > 1
       ? root.children[0].children
       : root.children;
-  function list(items, prefix = "") {
+  function list(items) {
     if (!items.length) return "";
     return (
       "<ol>" +
       items
-        .map(({ id, text, children }, index) => {
-          const number = prefix + (index + 1);
-          const name = text.replace(/^\d+(?:\.\d+)*[.、]?\s+/, "");
-          return `<li><a href="#${id}"><span>${number}</span>${esc(name)}</a>${list(children, number + ".")}</li>`;
-        })
+        .map(
+          ({ id, text, children }) =>
+            `<li><a href="#${id}" title="${esc(text)}">${esc(text)}</a>${list(children)}</li>`,
+        )
         .join("") +
       "</ol>"
     );
   }
   const count = headings.length - (sections === root.children ? 0 : 1);
-  return `<aside class="outline"><details open><summary>文章目录 <small>${count} 节</small></summary><div class="tree">${list(sections)}</div></details></aside>`;
+  return `<aside class="outline"><details open><summary>目录 <small>· ${count} 节</small></summary><div class="tree">${list(sections)}</div></details></aside>`;
 }
 
 for (const [i, p] of posts.entries()) {
