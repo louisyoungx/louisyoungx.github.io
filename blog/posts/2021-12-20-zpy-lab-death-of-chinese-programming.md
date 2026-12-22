@@ -97,8 +97,6 @@ tags:
 
 值得一提的是，为了降低入门的门槛，zpy-lab做成了开箱即用的web页面。
 
-[在线体验 - Zpy Lab](https://zpy-lab.rocke.top)
-
 并且zpy语法完全兼容python，可以在任意代码段引用python库。
 
 ##### 几个例子

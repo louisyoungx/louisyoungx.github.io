@@ -21,6 +21,13 @@ for (const file of ["fonts", "katex.min.css"])
     recursive: true,
   });
 
+// External SVG images don't inherit the reduced-motion setting in every browser.
+const panorama = read("site/art/west-lake.svg");
+write(
+  "/art/west-lake-still.svg",
+  panorama.replace("</style>", "*{animation:none!important}.cross{transform:translateX(585px)}.far{transform:translateX(843px)}</style>"),
+);
+
 const md = new MarkdownIt({
   html: true,
   highlight(code, lang) {
@@ -117,7 +124,7 @@ const posts = fs
   .sort((a, b) => b.date.localeCompare(a.date));
 const pages = new Set();
 const links = [];
-const lake = `<picture><source media="(prefers-color-scheme: dark)" srcset="/art/lake-night.svg"><img class="lake" width="1200" height="330" src="/art/lake-day.svg" alt="黑猫坐在西湖边，远处是雷峰塔"></picture>`;
+const lake = `<picture><source media="(prefers-reduced-motion: reduce)" srcset="/art/west-lake-still.svg"><img class="lake" width="1200" height="330" fetchpriority="high" src="/art/west-lake.svg" alt="黑猫坐在西湖边，远处是雷峰塔"></picture>`;
 const nav = [
   ["/", "文章"],
   ["/archive/", "归档"],
@@ -145,7 +152,7 @@ function page(
 <a href="/archive/#search" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg></a>
 <button id="theme" aria-label="切换主题"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button></header>
 <main>${body}</main>
-<footer>© ${new Date().getFullYear()} Louis Young <a href="https://rocke.top/">个人主页</a><a href="https://github.com/louisyoungx">GitHub</a><a href="/rss.xml">RSS ↗</a></footer>
+<footer>© ${new Date().getFullYear()} Louis Young <a href="https://github.com/louisyoungx">GitHub</a><a href="/rss.xml">RSS ↗</a></footer>
 </body></html>`;
   const $ = load(html);
   $('a[href^="/"]').each((_, a) => links.push([url, $(a).attr("href")]));
@@ -201,7 +208,7 @@ page(
 <p>我在杭州，任职于字节跳动。最近在做 coding agent 和评测，想弄清楚 AI 在实际的软件工程任务里能做到哪一步，又会在哪里卡住。</p>${lake}
 <p>现在我很少亲手写代码了，更多时候在想怎么把问题说清楚，设计实验，再看看结果到底怎么样。</p>
 <p>工作之外，我喜欢摄影、画画、看书，偶尔折腾家里的服务器。最近对机器人和具身智能也挺感兴趣。</p>
-<p><a href="https://rocke.top/">个人主页 ↗</a>　<a href="https://github.com/louisyoungx">GitHub ↗</a></p></article>`,
+<p><a href="https://github.com/louisyoungx">GitHub ↗</a></p></article>`,
 );
 page(
   "/links/",
