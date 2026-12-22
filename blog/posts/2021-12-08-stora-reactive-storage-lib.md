@@ -22,7 +22,7 @@ tags:
   - save
 ---
 
-[`English Version`](/post/2021/12/08/stora-reactive-storage-lib/) | [`中文版本`](/post/2021/12/09/stora-reactive-storage-lib/)
+[`English Version`](/post/2021/12/09/stora-reactive-storage-lib/) | [`中文版本`](/post/2021/12/09/stora-reactive-storage-lib/)
 
 When I learning source code of vue.js, I found it has a reactive data, you can trigger something if you change the reactive data, like do some state manage. so I'm wondering if python could do some interesting things like that.
 

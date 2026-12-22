@@ -1,32 +1,38 @@
-# [Louis Young](https://loui.cc/)
+# Hi! 🧐
 
-使用 Node.js 22、Yarn Classic 和 Python 3。
+[![blog](https://img.shields.io/badge/Blog-louisyoung-red?style=flat-square)](https://rocke.top/) [![louisyoungx-github](https://img.shields.io/badge/GitHub-louisyoungx-6A7EC2?style=flat-square)](https://github.com/louisyoungx) [![VuePress](https://img.shields.io/badge/VuePress-build-1aad19?style=flat-square)](https://github.com/vuejs/vuepress) [![vuepress-theme-gungnir](https://img.shields.io/badge/Gungnir-theme-26a2ff?style=flat-square)](https://github.com/Renovamen/vuepress-theme-gungnir) [![license](https://img.shields.io/badge/License-Apache--2.0-orange?style=flat-square)](LICENSE)
 
-```sh
-yarn install --frozen-lockfile
+
+This is my blog, it is powered by [VuePress 2](https://v2.vuepress.vuejs.org) and themed by [Gungnir](https://github.com/Renovamen/vuepress-theme-gungnir).
+
+Any way, just have fun with this blog: [https://rocke.top](https://rocke.top)
+
+
+&nbsp;
+
+## Usage
+
+Clone the repo and install dependencies:
+
+```bash
+yarn
+```
+
+Start developing the site:
+
+```bash
 yarn start
 ```
 
-本地预览 http://127.0.0.1:4173/ 。修改后重新运行 `yarn build`。推送 master 后，GitHub Actions 会构建并发布 dist 到 Cloudflare Pages。
+Build for production with minification:
 
-## 写文章
-
-在 blog/posts 新建 YYYY-MM-DD-slug.md。发布日期和文件名决定永久链接，发布后请保持不变。
-
-```markdown
----
-title: 文章标题
-date: 2026-12-22
-tags: [SVG, Web]
----
-
-首页和 RSS 的摘要。
-
-<!-- more -->
-
-正文从这里开始。
+```bash
+yarn build
 ```
 
-同一系列的分篇可设 `hide: true`，只从首页隐藏。正文图片放在 blog/.vuepress/public/img/in-post 下，沿用 /img/in-post/... 的绝对路径。该目录保留旧链接，旧版 VuePress 主题配置不参与构建。site 存放 HTML 引用的脚本、样式和 SVG。构建时会检查图片、重复路径和站内链接。只发布可信 Markdown，正文支持原始 HTML。
 
-[Apache License 2.0](LICENSE)
+&nbsp;
+
+## License
+
+This blog is [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) licensed, see the [LICENSE](LICENSE) file for details.
