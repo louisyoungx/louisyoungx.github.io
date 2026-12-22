@@ -56,7 +56,10 @@ function post(file) {
       : subtitle) || title;
   let source = parts.join("\n");
   // Older entries often repeat the one-line excerpt verbatim as a heading.
-  if (parts.length === 2 && parts[1].trimStart().startsWith("# " + parts[0].trim() + "\n"))
+  if (
+    parts.length === 2 &&
+    parts[1].trimStart().startsWith("# " + parts[0].trim() + "\n")
+  )
     source = parts[1];
   if (source.includes("$$\n")) {
     source = source
@@ -88,8 +91,7 @@ function post(file) {
     for (let n = 1; ids.has(id); n++) id = base + "-" + n;
     ids.add(id);
     $(h).attr("id", id);
-    if (h.name === "h1" || h.name === "h2")
-      toc.push(`<a href="#${id}">${esc(text)}</a>`);
+    toc.push({ id, text, level: Number(h.name[1]), children: [] });
     if (h.name === "h1") h.name = "h2";
   });
   $("table").wrap('<div class="scroll"></div>');
@@ -220,16 +222,47 @@ page(
   "404",
   '<img src="/art/nap.svg" width="132" alt="睡着的黑猫"><h1>没找到这篇文章</h1><a href="/archive/">去归档找找 →</a>',
 );
+function outline(headings) {
+  const root = { level: 0, children: [] };
+  const stack = [root];
+  for (const heading of headings) {
+    while (stack.at(-1).level >= heading.level) stack.pop();
+    stack.at(-1).children.push(heading);
+    stack.push(heading);
+  }
+  const sections =
+    root.children.length === 1 &&
+    root.children[0].level === 1 &&
+    headings.length > 1
+      ? root.children[0].children
+      : root.children;
+  function list(items, prefix = "") {
+    if (!items.length) return "";
+    return (
+      "<ol>" +
+      items
+        .map(({ id, text, children }, index) => {
+          const number = prefix + (index + 1);
+          const name = text.replace(/^\d+(?:\.\d+)*[.、]?\s+/, "");
+          return `<li><a href="#${id}"><span>${number}</span>${esc(name)}</a>${list(children, number + ".")}</li>`;
+        })
+        .join("") +
+      "</ol>"
+    );
+  }
+  const count = headings.length - (sections === root.children ? 0 : 1);
+  return `<aside class="outline"><details open><summary>文章目录 <small>${count} 节</small></summary><div class="tree">${list(sections)}</div></details></aside>`;
+}
+
 for (const [i, p] of posts.entries()) {
   const next = posts[i + 1];
   page(
     p.url,
     p.title,
-    `<article><time>${p.date}</time><h1>${esc(p.title)}</h1><div class="tags">${p.tags.map(tagLink).join("")}</div>
-  ${p.toc.length > 1 ? `<details><summary>文章目录</summary>${p.toc.join("")}</details>` : ""}
+    `<div class="reading">${p.toc.length ? outline(p.toc) : ""}<article><time>${p.date}</time><h1>${esc(p.title)}</h1><div class="tags">${p.tags.map(tagLink).join("")}</div>
   <div class="prose">${p.html}</div>
   <hr>${next ? `<a href="${esc(next.url)}">下一篇 · ${esc(next.title)} →</a>` : ""}
-  <div id="comments"><button>加载评论 · GitHub</button></div></article>`,
+  <div id="comments"><button>加载评论 · GitHub</button></div></article></div>`,
     p.summary,
   );
 }

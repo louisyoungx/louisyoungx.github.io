@@ -109,3 +109,44 @@ if (location.hostname === "loui.cc") {
   gtag("config", "G-PQTY6HBG27");
   add("https://www.googletagmanager.com/gtag/js?id=G-PQTY6HBG27");
 }
+
+const outline = document.querySelector(".outline details");
+if (outline) {
+  const compact = matchMedia("(max-width: 940px)");
+  const tree = outline.querySelector(".tree");
+  const items = [...tree.querySelectorAll("a")].map((link) => ({
+    link,
+    target: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+  }));
+  let current;
+  function resizeOutline() {
+    outline.open = !compact.matches;
+  }
+  resizeOutline();
+  compact.addEventListener("change", resizeOutline);
+  tree.onclick = (e) => {
+    if (compact.matches && e.target.closest("a")) outline.open = false;
+  };
+  function reveal() {
+    if (!outline.open || !current) return;
+    const box = current.getBoundingClientRect();
+    const area = tree.getBoundingClientRect();
+    if (box.top < area.top || box.bottom > area.bottom)
+      tree.scrollTop += box.top - area.top - area.height / 3;
+  }
+  function mark() {
+    const active = items.findLast(
+      ({ target }) => target.getBoundingClientRect().top <= 105,
+    );
+    const link = active?.link || items[0]?.link;
+    if (link === current) return;
+    current?.removeAttribute("aria-current");
+    current = link;
+    current?.setAttribute("aria-current", "location");
+    reveal();
+  }
+  outline.addEventListener("toggle", reveal);
+  addEventListener("scroll", mark, { passive: true });
+  addEventListener("resize", mark);
+  mark();
+}
