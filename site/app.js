@@ -14,15 +14,31 @@ function changeTheme(update) {
 }
 const root = document.documentElement;
 if (location.hostname === "loui.cc") {
+  window._hmt = window._hmt || [];
+  window._hmt.push(["_setAutoPageview", false]);
+  const track = () => window._hmt.push(["_trackPageview", location.pathname + location.search]);
+  track();
+  addEventListener("blog:navigate", track);
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag("js", new Date());
-  gtag("config", "G-PQTY6HBG27");
+  gtag("config", "G-PQTY6HBG27", { page_location: location.href });
+  function loadAnalytics() {
+    for (const src of [
+      "https://hm.baidu.com/hm.js?2e2c8699088629e7ee784fefe7da5621",
+      "https://www.googletagmanager.com/gtag/js?id=G-PQTY6HBG27",
+    ]) {
+      const script = document.createElement("script");
+      script.async = true;
+      script.fetchPriority = "low";
+      script.src = src;
+      document.head.append(script);
+    }
+  }
   addEventListener("load", () => {
-    const script = document.createElement("script");
-    script.fetchPriority = "low";
-    script.src = "https://www.googletagmanager.com/gtag/js?id=G-PQTY6HBG27";
-    document.head.append(script);
+    if ("requestIdleCallback" in window)
+      requestIdleCallback(loadAnalytics, { timeout: 2500 });
+    else setTimeout(loadAnalytics, 800);
   }, { once: true });
 }
 
@@ -282,6 +298,7 @@ async function swap(url, push) {
     for (const tag of ["header", "main", "footer"])
       document.querySelector(tag).replaceWith(doc.querySelector(tag));
     mount();
+    dispatchEvent(new Event("blog:navigate"));
     const main = document.querySelector("main");
     main.tabIndex = -1;
     if (!url.hash) main.focus({ preventScroll: true });
