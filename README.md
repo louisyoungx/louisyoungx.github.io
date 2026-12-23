@@ -38,3 +38,9 @@ tags: [SVG, Web]
 About 使用 `blog/about/profile.md` 和 `profile.zh.md`。英文图表放在 `site/art/posts/en/`，与中文图表同名。Mermaid 英文源码保存在 `blog/i18n/diagrams.json`。构建过程无需联网或调用翻译服务。
 
 [Apache License 2.0](LICENSE)
+
+## 首屏与缓存
+
+构建时把共用样式和脚本嵌入 HTML。首页在根路径内包含中英文内容，按浏览器或用户偏好选取对应版本。详情页保留独立语言 URL。文章、首页和标签页均输出 canonical、hreflang 和结构化数据。
+
+`worker.js` 在构建时生成 `/sw.js`。页面内容变化会生成新的缓存版本。只缓存构建器列出的公开页面，录屏、接口、第三方资源和含自定义参数的请求不走这层缓存。刷新会在后台检查更新，调试时可以用 Chrome DevTools 的 Application → Service Workers → Bypass for network。Cloudflare Pages 的浏览器缓存策略由构建脚本生成的 `_headers` 控制。

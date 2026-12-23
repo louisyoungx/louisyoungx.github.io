@@ -1,4 +1,5 @@
 import { translateArticle } from "./translate.mjs";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import MarkdownIt from "markdown-it";
@@ -28,6 +29,13 @@ write(
   "/art/west-lake-still.svg",
   panorama.replace("</style>", "*{animation:none!important}.cross{transform:translateX(585px)}.far{transform:translateX(843px)}</style>"),
 );
+
+const css = read("site/style.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+const client = read("site/app.js");
+const svgURL = svg => "data:image/svg+xml," + encodeURIComponent(svg);
+const avatar = svgURL(read("site/art/avatar.svg"));
+const lakeURL = svgURL(panorama);
+const revision = createHash("sha256");
 
 const md = new MarkdownIt({
   html: true,
@@ -207,7 +215,7 @@ for (const lang of ["en", "zh"]) {
   }
   const allPosts = files.map(post).sort((a, b) => b.date.localeCompare(a.date));
   const posts = allPosts.filter((p) => !p.alias);
-  const lake = `<picture><source media="(prefers-reduced-motion: reduce)" srcset="/art/west-lake-still.svg"><img class="lake" width="1200" height="330" fetchpriority="high" src="/art/west-lake.svg" alt="${pick("A black cat by West Lake, with Leifeng Pagoda in the distance", "一只黑猫坐在西湖边，远处是雷峰塔")}"></picture>`;
+  const lake = `<picture><source media="(prefers-reduced-motion: reduce)" srcset="/art/west-lake-still.svg"><img class="lake" width="1200" height="330" fetchpriority="high" src="${lakeURL}" alt="${pick("A black cat by West Lake, with Leifeng Pagoda in the distance", "一只黑猫坐在西湖边，远处是雷峰塔")}"></picture>`;
   const nav = [
     ["/", pick("Posts", "文章")],
     ["/archive/", pick("Archive", "归档")],
@@ -227,11 +235,33 @@ for (const lang of ["en", "zh"]) {
     url = prefix + url;
     if (pages.has(url)) throw Error(url);
     pages.add(url);
+    const article = route.startsWith("/post/");
+    if (route === "/") description = pick(
+      "Louis Young writes about coding agents, evaluation, workflow engines and software design in Hangzhou.",
+      "刘洋兴的技术博客，记录编程智能体、模型评测、工作流引擎和跨端应用开发实践。",
+    );
+    if (route === "/archive/") description = pick("Search Louis Young’s articles by title, topic or text.", "按标题、标签或正文搜索刘洋兴的技术文章。");
+    if (route.startsWith("/tags/")) description = pick("Browse Louis Young’s articles by topic", "按主题浏览刘洋兴的技术文章") + " · " + title;
+    const canonical = origin + esc(url);
+    const pageTitle = title + " · Louis Young";
+    const schema = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": article ? "BlogPosting" : route === "/" ? "Blog" : "WebPage",
+      url: origin + url, name: title, description, inLanguage: lang,
+      author: { "@type": "Person", name: "Louis Young", url: origin + "/about/" },
+      ...(article ? { headline: title, datePublished: route.slice(6,16).replaceAll("/", "-") } : {}),
+    }).replaceAll("<", "\\u003c");
     const html = `<!doctype html>
 <html lang="${pick("en", "zh-CN")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · Louis Young</title>
 <meta name="description" content="${esc(description)}"><link rel="canonical" href="${origin + esc(url)}">
 <link rel="alternate" hreflang="en" href="${origin + esc(route)}"><link rel="alternate" hreflang="zh" href="${origin}/zh${esc(route)}">
+<link rel="alternate" hreflang="x-default" href="${origin + esc(route)}">
+${route === "/404.html" ? '<meta name="robots" content="noindex">' : `<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}"><meta property="og:type" content="${article ? "article" : "website"}">
+<meta property="og:locale" content="${pick("en_US", "zh_CN")}">
+<script type="application/ld+json">${schema}</script>`}
 <link rel="icon" href="/art/avatar.svg"><link rel="alternate" type="application/rss+xml" href="/rss.xml">
 <script>
 (() => {
@@ -254,37 +284,26 @@ for (const lang of ["en", "zh"]) {
   try { browser=navigator.language } catch {}
   if (manual === "en") return;
   if (manual==="zh" || /^zh(?:[-_]|$)/i.test(browser || "")) {
-    location.replace("/zh"+${JSON.stringify(route)}+location.search+location.hash)
+    if (location.pathname === "/") {
+      document.documentElement.dataset.home = "zh";
+      history.replaceState(history.state, "", "/zh/" + location.search + location.hash);
+    } else if (${route !== "/404.html"}) {
+      location.replace("/zh"+${JSON.stringify(route)}+location.search+location.hash);
+    }
   }
 })();
 </script>
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
-${route === "/" ? '<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/art/west-lake.svg" fetchpriority="high">' : ""}
-<link rel="stylesheet" href="/style.css">${body.includes('class="katex') ? '<link rel="stylesheet" href="/math/katex.min.css">' : ""}
-<script defer src="/app.js?v=2"></script></head>
-<body><header><a class="brand" href="/"><img src="/art/avatar.svg" width="38" height="38" alt="">Louis Young</a>
+<style>${css}</style>${body.includes('class="katex') ? '<link rel="stylesheet" href="/math/katex.min.css">' : ""}
+</head>
+<body><header><a class="brand" href="/"><img src="${avatar}" width="38" height="38" alt="">Louis Young</a>
 <nav aria-label="${pick("Main", "主导航")}">${nav.map(([href, name]) => `<a href="${href}" ${href === route ? 'aria-current="page"' : ""}>${name}</a>`).join("")}</nav>
-<a id="language" lang="${pick("zh", "en")}" href="${esc(zh ? route : "/zh" + route)}?lang=${pick("zh", "en")}" hreflang="${pick("zh", "en")}" aria-label="${pick("切换到中文", "Switch to English")}">${pick("中文", "EN")}</a>
+<a id="language" lang="${pick("zh", "en")}" href="${esc(zh ? route : "/zh" + route)}?lang=${pick("zh", "en")}" hreflang="${pick("zh", "en")}" aria-label="${pick("中文 · 切换到中文", "EN · Switch to English")}">${pick("中文", "EN")}</a>
 <a href="/archive/#search" aria-label="${pick("Search", "搜索")}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg></a>
 <button id="theme" aria-label="${pick("Switch theme", "切换主题")}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button></header>
-<script>
-(() => {
-  const link = document.getElementById("language");
-  function syncLink() {
-    const target = new URL(link.href);
-    target.search = location.search;
-    target.searchParams.set("lang", link.hreflang);
-    target.hash = location.hash;
-    link.href = target.pathname + target.search + target.hash;
-  }
-  syncLink();
-  addEventListener("hashchange", syncLink);
-  link.addEventListener("click", syncLink);
-})();
-</script>
 <main>${body}</main>
 <footer>© ${new Date().getFullYear()} Louis Young <a href="https://github.com/louisyoungx">GitHub</a><a href="/rss.xml">RSS ↗</a></footer>
-</body></html>`;
+<script>${client}</script></body></html>`;
     const $ = load(html);
     if (zh) {
       $('a[href^="/"]:not(#language),link[type="application/rss+xml"]').each(
@@ -300,7 +319,9 @@ ${route === "/" ? '<link rel="preload" as="image" media="(prefers-reduced-motion
       );
     }
     $('a[href^="/"]').each((_, a) => links.push([url, $(a).attr("href")]));
-    write(url.endsWith("/") ? url + "index.html" : url, $.html());
+    const output = $.html();
+    revision.update(output);
+    write(url.endsWith("/") ? url + "index.html" : url, output);
   }
   const tagLink = (tag) =>
     `<a class="tag" href="/tags/${encodeURIComponent(tag)}/">${esc(tag)}</a>`;
@@ -445,6 +466,56 @@ ${[...new Set(posts.map((p) => p.date.slice(0, 4)))]
 ${posts.map((p) => `<item><title>${esc(p.title)}</title><link>${origin + prefix + esc(p.url)}</link><guid>${origin + prefix + esc(p.url)}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate><description>${esc(p.summary)}</description></item>`).join("\n")}</channel></rss>`,
   );
 }
+// On the root URL only, include both homepages in a single response.
+const home = load(read("dist/index.html"));
+const cn = load(read("dist/zh/index.html"));
+// Both languages share the same panorama. Include the data URL only once.
+cn("img.lake").removeAttr("src");
+home("style").append('html[data-home="zh"] body {visibility:hidden}');
+const alternate = ["title", "meta[name=description]", "link[rel=canonical]", "meta[property]", "script[type='application/ld+json']", "link[type='application/rss+xml']", "header", "main", "footer"];
+const selectors = alternate.join(",");
+home("body > script").before(
+  `<template id="zh-home">${cn(selectors).toString()}</template>
+  <script>
+  if (document.documentElement.dataset.home === "zh") {
+    const content = document.getElementById("zh-home").content;
+    content.querySelector("img.lake").src = document.querySelector("img.lake").src;
+    for (const node of document.querySelectorAll(${JSON.stringify(selectors)})) {
+      node.replaceWith(content.firstElementChild);
+    }
+    document.documentElement.lang = "zh-CN";
+    delete document.documentElement.dataset.home;
+  }
+  document.getElementById("zh-home").remove();
+  </script>`,
+);
+write("/index.html", home.html());
+write("/robots.txt", "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n");
+write("/_headers", `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/
+  Cache-Control: public, max-age=120, stale-while-revalidate=300
+/zh/*
+  Cache-Control: public, max-age=120, stale-while-revalidate=300
+/post/*
+  Cache-Control: public, max-age=120, stale-while-revalidate=300
+/about/
+  Cache-Control: public, max-age=120, stale-while-revalidate=300
+/archive/
+  Cache-Control: public, max-age=120, stale-while-revalidate=300
+/tags/*
+  Cache-Control: public, max-age=120, stale-while-revalidate=300
+/art/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/math/*
+  Cache-Control: public, max-age=604800
+/sw.js
+  Cache-Control: no-cache
+`);
+write("/sw.js", `const version = "loui-pages-${revision.digest("hex").slice(0,16)}";\n` +
+  `const routes = new Set(${JSON.stringify([...pages].filter(p => p.endsWith("/")).map(p => new URL(p, origin).pathname))});\n` +
+  read("worker.js"));
 const visible = files.filter((f) => !parse("blog/posts/" + f).hide);
 const xml = '<?xml version="1.0" encoding="UTF-8"?>';
 write(

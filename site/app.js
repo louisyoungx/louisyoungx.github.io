@@ -14,6 +14,18 @@ function changeTheme(update) {
 }
 const root = document.documentElement;
 const zh = root.lang === "zh-CN";
+const language = document.querySelector("#language");
+function syncLink() {
+  const target = new URL(language.href);
+  target.search = location.search;
+  target.searchParams.set("lang", language.hreflang);
+  target.hash = location.hash;
+  language.href = target.pathname + target.search + target.hash;
+}
+syncLink();
+addEventListener("hashchange", syncLink);
+language.addEventListener("click", syncLink);
+
 // Keep English across internal links even when storage is unavailable.
 if (!zh && new URLSearchParams(location.search).get("lang") === "en") {
   for (const link of document.querySelectorAll('a[href^="/"]:not(#language)')) {
@@ -139,20 +151,16 @@ if (comments)
   };
 
 if (location.hostname === "loui.cc") {
-  const add = (src) => {
-    const script = document.createElement("script");
-    script.src = src;
-    document.head.append(script);
-  };
-  window._hmt = window._hmt || [];
-  add("https://hm.baidu.com/hm.js?2e2c8699088629e7ee784fefe7da5621");
   window.dataLayer = window.dataLayer || [];
-  function gtag() {
-    window.dataLayer.push(arguments);
-  }
+  function gtag() { window.dataLayer.push(arguments); }
   gtag("js", new Date());
   gtag("config", "G-PQTY6HBG27");
-  add("https://www.googletagmanager.com/gtag/js?id=G-PQTY6HBG27");
+  addEventListener("load", () => {
+    const script = document.createElement("script");
+    script.fetchPriority = "low";
+    script.src = "https://www.googletagmanager.com/gtag/js?id=G-PQTY6HBG27";
+    document.head.append(script);
+  }, { once: true });
 }
 
 const outline = document.querySelector(".outline details");
@@ -195,4 +203,31 @@ if (outline) {
   addEventListener("scroll", mark, { passive: true });
   addEventListener("resize", mark);
   mark();
+}
+
+// Warm only documents a visitor is likely to open. Links still work natively
+// when service workers or persistent storage are disabled.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").then(async () => {
+    const { active } = await navigator.serviceWorker.ready;
+    if (!active || navigator.connection?.saveData) return;
+    const sent = new Set();
+    function warm(path) {
+      if (sent.has(path)) return;
+      sent.add(path);
+      (navigator.serviceWorker.controller || active).postMessage({ prefetch: path });
+    }
+    function intent(event) {
+      const link = event.target.closest("a");
+      if (link?.origin === location.origin && link.pathname !== location.pathname)
+        warm(link.pathname);
+    }
+    for (const event of ["pointerover", "focusin", "touchstart"])
+      document.addEventListener(event, intent, { passive: true });
+    warm(language.pathname);
+    if (!navigator.serviceWorker.controller || !performance.getEntriesByType("navigation")[0]?.workerStart)
+      warm(location.pathname);
+    const first = document.querySelector(".entry");
+    if (first) warm(first.pathname);
+  }).catch(() => {});
 }
