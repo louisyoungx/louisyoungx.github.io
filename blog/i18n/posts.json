@@ -1,0 +1,302 @@
+{
+  "stora-reactive-storage-lib": {
+    "en": [
+      "Stora: Reactive Storage in Python",
+      "A small Python library that saves changes to reactive state automatically."
+    ],
+    "zh": [
+      "Stora：Python 响应式存储",
+      "一个能自动保存状态变化的 Python 响应式存储库。"
+    ]
+  },
+  "dypend-dynamic-depends": {
+    "en": [
+      "Dypend: Loading Python Dependencies on Demand",
+      "Load a Python dependency at runtime with a single line of code."
+    ],
+    "zh": [
+      "Dypend：动态加载 Python 依赖",
+      "用一行代码在运行时加载 Python 依赖。"
+    ]
+  },
+  "zpy-lab-death-of-chinese-programming": {
+    "en": [
+      "Zpy Lab: Why Programming in Chinese Never Took Off",
+      "Would writing code in Chinese make programming more accessible? I built Zpy Lab to explore that question."
+    ],
+    "zh": [
+      "Zpy Lab 与夭折的中文编程",
+      "用中文写代码能降低编程门槛吗？我做了 Zpy Lab，试着回答这个问题。"
+    ]
+  },
+  "three-modules-of-vue": {
+    "en": [
+      "The Three Core Modules of Vue.js",
+      "How reactivity, the compiler, and the renderer work together to update a Vue app."
+    ],
+    "zh": [
+      "Vue.js 的三大核心模块",
+      "响应式系统、编译器和渲染器如何协作更新 Vue 应用。"
+    ]
+  },
+  "renderer-module-of-vue": {
+    "en": [
+      "Inside the Vue.js Renderer",
+      "A closer look at mounting a virtual DOM tree and patching it when data changes."
+    ],
+    "zh": [
+      "深入 Vue.js 渲染器",
+      "从挂载虚拟 DOM 树到数据变化后的更新，拆解渲染器的工作过程。"
+    ]
+  },
+  "reactivity-module-of-vue": {
+    "en": [
+      "Inside Vue.js Reactivity",
+      "How Vue tracks dependencies and reruns effects when a value changes."
+    ],
+    "zh": [
+      "深入 Vue.js 响应式系统",
+      "Vue 如何追踪依赖，并在数据变化时重新运行副作用。"
+    ]
+  },
+  "linux-training-1-linux-basics": {
+    "en": [
+      "Linux Workshop 1: The Basics",
+      "Choosing a distribution, installing Linux with WSL or VirtualBox, and using package managers and common commands."
+    ],
+    "zh": [
+      "Linux 培训（一）：基础操作",
+      "选择发行版，使用 WSL 或 VirtualBox 安装 Linux，掌握包管理和常用命令。"
+    ]
+  },
+  "linux-training-2-vim-editor-linux-system-administration": {
+    "en": [
+      "Linux Workshop 2: Vim and System Administration",
+      "Editing in Vim, managing processes, checking performance, setting permissions, and building from source."
+    ],
+    "zh": [
+      "Linux 培训（二）：Vim 与系统管理",
+      "Vim 常用操作、进程管理、性能检查、文件权限与源码编译安装。"
+    ]
+  },
+  "linux-training-3-vim-advanced-linux-tasks-services": {
+    "en": [
+      "Linux Workshop 3: Advanced Vim, Tasks, and Services",
+      "Vim macros, scheduled jobs, custom services, environment variables, and SSH configuration."
+    ],
+    "zh": [
+      "Linux 培训（三）：Vim 进阶、任务与服务",
+      "Vim 宏、定时任务、自定义服务、环境变量和 SSH 配置。"
+    ]
+  },
+  "linux-training-4-customizing-vim-getting-started-with-shell-programming": {
+    "en": [
+      "Linux Workshop 4: Customizing Vim and Getting Started with Shell Scripts",
+      "Setting up Vim and VS Code, configuring a network, and getting started with awk and shell scripts."
+    ],
+    "zh": [
+      "Linux 培训（四）：定制 Vim 与 Shell 编程入门",
+      "定制 Vim 和 VS Code，配置网络，学习 awk 与 Shell 脚本。"
+    ]
+  },
+  "linux-training": {
+    "en": [
+      "Linux Workshop",
+      "Notes and exercises from four workshops I taught on Linux, Vim, and shell scripting."
+    ],
+    "zh": [
+      "Linux 培训系列",
+      "我主讲的四次 Linux 培训讲义，涵盖系统基础、Vim 和 Shell 编程。"
+    ]
+  },
+  "difference-of-vue-&-react": {
+    "en": [
+      "React and Vue: Two Ways to Think About UI",
+      "How the two frameworks approach state, updates, and the design of components."
+    ],
+    "zh": [
+      "React 与 Vue 的设计思路",
+      "从状态、更新机制和组件设计看两个框架的取舍。"
+    ]
+  },
+  "human-vitals-feature-mobile-application": {
+    "en": [
+      "Monitoring Vital Signs with Fiber Optic Sensors",
+      "Designing a mobile application to collect, process, and display vital signs measured by fiber optic sensors."
+    ],
+    "zh": [
+      "基于光纤传感的人体生命体征监测移动应用",
+      "如何设计一款移动应用，采集、处理并展示光纤传感器测得的生命体征。"
+    ]
+  },
+  "configuring-web-development-environment": {
+    "en": [
+      "Setting Up a Web Development Environment",
+      "A guide to setting up a development environment on macOS and Windows."
+    ],
+    "zh": [
+      "配置前端开发环境",
+      "在 macOS 和 Windows 上配置前端开发环境。"
+    ]
+  },
+  "component-based-thinking-in-no-code": {
+    "en": [
+      "Component Design for No-Code Platforms",
+      "What React, Vue, and Web Components can teach us about designing a no-code component system."
+    ],
+    "zh": [
+      "无代码中的组件化思想",
+      "从 React、Vue 和 Web Components 的设计出发，思考无代码平台的组件体系。"
+    ]
+  },
+  "optimizing-dsl-perf-by-dynamically-loading": {
+    "en": [
+      "Loading DSL on Demand as Users Navigate",
+      "Loading only the parts of a large no-code application that the current page needs."
+    ],
+    "zh": [
+      "通过导航动态加载 DSL 优化性能",
+      "按页面加载大型无代码应用所需的 DSL，缩短首次加载时间。"
+    ]
+  },
+  "collect-ref-from-dsl": {
+    "en": [
+      "Tracking External Resources in a DSL",
+      "How to find references to external resources and keep them tied to the nodes that use them."
+    ],
+    "zh": [
+      "通过 DSL 收集外部资源引用",
+      "找出外部资源引用，建立资源与使用它的节点之间的关系。"
+    ]
+  },
+  "data-recovery-based-on-indexeddb": {
+    "en": [
+      "Recovering Local Data with IndexedDB",
+      "A lightweight way to keep local history and recover work after an unexpected interruption."
+    ],
+    "zh": [
+      "基于 IndexedDB 的历史数据恢复工具",
+      "用较低的成本保存本地历史记录，在意外中断后找回编辑内容。"
+    ]
+  },
+  "eda-hierarchical-design": {
+    "en": [
+      "Organizing Application Events into Layers",
+      "How to separate responsibilities and route events across domains in an event-driven application."
+    ],
+    "zh": [
+      "业务事件的领域分层设计",
+      "在事件驱动的应用中划分职责，处理跨领域的事件传递。"
+    ]
+  },
+  "text-editor-access-variable-expression": {
+    "en": [
+      "Supporting Variable References in a Text Editor",
+      "Adding variable expressions to a Slate.js editor while keeping the text editable."
+    ],
+    "zh": [
+      "文本编辑器接入变量引用表达式",
+      "在 Slate.js 编辑器中插入变量表达式，并保留自然的文本编辑体验。"
+    ]
+  },
+  "dag-canvas-nodes-snap": {
+    "en": [
+      "Snapping and Aligning Nodes on a DAG Canvas",
+      "How to find alignment guides and snap a node into place as you drag it."
+    ],
+    "zh": [
+      "DAG 画布的节点吸附与对齐",
+      "拖动节点时，如何寻找对齐参考线并计算吸附位置。"
+    ]
+  },
+  "dag-canvas-minimap": {
+    "en": [
+      "Building a DAG Minimap with Canvas 2D",
+      "Mapping a large graph and its current viewport onto a small interactive overview."
+    ],
+    "zh": [
+      "用 Canvas 2D 实现 DAG 画布缩略图",
+      "把大画布上的节点和当前视口映射到一张可交互的缩略图上。"
+    ]
+  },
+  "canvas-layering": {
+    "en": [
+      "Layering Nodes and Edges on a Freeform Canvas",
+      "When one canvas sits inside another, which nodes and edges belong on top? A comparison of two stacking algorithms."
+    ],
+    "zh": [
+      "自由画布多层级渲染分享",
+      "当画布里又嵌了一层画布，节点和连线该怎么排？从一个遮挡问题出发，比较两种动态层级算法。"
+    ]
+  },
+  "rendering-of-tree-like-dag-canvas": {
+    "en": [
+      "Rendering a Tree-Structured DAG on a Canvas",
+      "Representing nested nodes in a directed acyclic graph and rendering them on a canvas."
+    ],
+    "zh": [
+      "树形 DAG 的画布渲染方式",
+      "如何表示有向无环图中的嵌套节点，并把它们渲染到画布上。"
+    ]
+  },
+  "flowgram-runtime-design": {
+    "en": [
+      "Designing the FlowGram.AI Runtime",
+      "Using domain-driven design to organize workflow execution in FlowGram.AI."
+    ],
+    "zh": [
+      "FlowGram.AI 运行时设计",
+      "从领域驱动设计出发，梳理 FlowGram.AI 的工作流执行过程。"
+    ]
+  },
+  "workflow-dsl-agent": {
+    "en": [
+      "Can an Agent Write a Workflow DSL?",
+      "What tools does an agent need to build a workflow that runs? Four examples explore context, tool calls, and execution feedback."
+    ],
+    "zh": [
+      "DSL Agent 调研 - 以 Workflow 为例",
+      "让 Agent 生成一条能运行的工作流，需要给它哪些工具？用四个例子看上下文管理、工具调用和执行反馈。"
+    ]
+  },
+  "miniapp-harness-engineering": {
+    "en": [
+      "Harness Engineering for a Mini Program Agent",
+      "Code that runs in a web preview may fail in a mini program. Which constraints belong in the template, and which should tools enforce?"
+    ],
+    "zh": [
+      "小程序 Agent 中的 Harness Engineering",
+      "同一份代码在网页里能预览，到了小程序里却可能跑不起来。哪些约束应该写进模板，哪些交给工具检查？"
+    ]
+  },
+  "kmp-loop-engineering": {
+    "en": [
+      "Loop Engineering for a KMP Migration",
+      "How can an agent resume a long task after an interruption? Keep progress, evidence, and stopping conditions outside the chat."
+    ],
+    "zh": [
+      "KMP 的 Loop Engineering 实践",
+      "长任务中断以后，Agent 从哪里接着做？把进度、证据和停止条件留在会话之外。"
+    ]
+  },
+  "kmp-ai-migration": {
+    "en": [
+      "Migrating to Kotlin Multiplatform with AI Agents",
+      "Moving from Ionic to Android, iOS, and HarmonyOS with multiple agents working in parallel and checking each change on an emulator."
+    ],
+    "zh": [
+      "KMP 的 AI 协作迁移实践",
+      "从 Ionic 迁到 Android、iOS 和鸿蒙三端，怎样让多个 Agent 并行修改代码，又能在模拟器上逐项验收？"
+    ]
+  },
+  "browser-use-evaluation": {
+    "en": [
+      "Evaluating Browser Agents on Real Applications",
+      "How to turn real applications into repeatable browser tests, from selecting tasks and preparing data to scoring the results independently."
+    ],
+    "zh": [
+      "基于真实系统的 Browser Use 评测实践",
+      "怎样把真实业务系统变成可以重复运行的浏览器评测环境？从场景选择、数据构造到独立验收。"
+    ]
+  }
+}

@@ -13,6 +13,22 @@ function changeTheme(update) {
   }
 }
 const root = document.documentElement;
+const zh = root.lang === "zh-CN";
+const language = document.querySelector("#language");
+language.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const target = new URL(language.href);
+  target.hash = location.hash;
+  target.search = location.search;
+  target.searchParams.delete("lang");
+  try {
+    localStorage.setItem("blog-language", zh ? "en" : "zh");
+  } catch {
+    if (zh) target.searchParams.set("lang", "en");
+  }
+  location.assign(target);
+});
 const media = matchMedia("(prefers-color-scheme: dark)");
 const theme = document.querySelector("#theme");
 function applyTheme() {
@@ -20,9 +36,17 @@ function applyTheme() {
     ? root.dataset.theme === "dark"
     : media.matches;
   theme.title =
-    "当前为" +
-    (root.dataset.theme ? (dark ? "深色" : "浅色") : "跟随系统") +
-    "，点击切换";
+    root.dataset.theme && dark !== media.matches
+      ? zh
+        ? "跟随系统"
+        : "Use system theme"
+      : dark
+        ? zh
+          ? "切换到浅色模式"
+          : "Switch to light mode"
+        : zh
+          ? "切换到深色模式"
+          : "Switch to dark mode";
   theme.setAttribute("aria-label", theme.title);
   root.style.colorScheme = dark ? "dark" : "light";
   document.querySelector(".giscus-frame")?.contentWindow.postMessage(
@@ -74,17 +98,26 @@ if (search) {
     document
       .querySelectorAll("main section")
       .forEach((s) => (s.hidden = !s.querySelector(".row:not([hidden])")));
-    status.textContent = query ? "找到 " + count + " 篇文章" : "";
+    status.textContent = query
+      ? zh
+        ? `找到 ${count} 篇文章`
+        : `${count} ${count === 1 ? "post" : "posts"} found`
+      : "";
   }
   search.oninput = filter;
   if (location.hash === "#search") search.focus();
-  fetch("/search.json")
+  fetch(zh ? "/zh/search.json" : "/search.json")
     .then((r) => r.json())
     .then((data) => {
       content = data;
       filter();
     })
-    .catch(() => (search.placeholder = "正文索引不可用，请搜索标题或标签"));
+    .catch(
+      () =>
+        (search.placeholder = zh
+          ? "仅支持搜索标题和标签"
+          : "Search titles and tags only"),
+    );
 }
 const comments = document.querySelector("#comments button");
 if (comments)
@@ -97,15 +130,16 @@ if (comments)
       repoId: "R_kgDOG-_ggw",
       category: "Announcements",
       categoryId: "DIC_kwDOG-_gg84CODOd",
-      mapping: "pathname",
+      mapping: "specific",
+      term: location.pathname.replace(/^\/zh\//, "/"),
       theme: applyTheme() ? "dark" : "light",
-      lang: "zh-CN",
+      lang: root.lang,
       reactionsEnabled: "1",
     });
     comments.hidden = true;
     script.onerror = () => {
       comments.hidden = false;
-      comments.textContent = "重新加载评论";
+      comments.textContent = zh ? "重新加载评论" : "Retry loading comments";
     };
     comments.after(script);
   };
@@ -152,8 +186,9 @@ if (outline) {
       tree.scrollTop += box.top - area.top - area.height / 3;
   }
   function mark() {
+    const threshold = parseFloat(getComputedStyle(items[0].target).scrollMarginTop) + 5;
     const active = items.findLast(
-      ({ target }) => target.getBoundingClientRect().top <= 105,
+      ({ target }) => target.getBoundingClientRect().top <= threshold,
     );
     const link = active?.link || items[0]?.link;
     if (link === current) return;
