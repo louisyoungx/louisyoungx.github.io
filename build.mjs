@@ -235,11 +235,24 @@ for (const lang of ["en", "zh"]) {
 <link rel="icon" href="/art/avatar.svg"><link rel="alternate" type="application/rss+xml" href="/rss.xml">
 <script>
 (() => {
-  if(document.documentElement.lang !== "en") return;
+  const current = new URL(location.href);
+  const lang = document.documentElement.lang === "en" ? "en" : "zh";
+  // Record the explicit choice before automatic browser-language detection.
+  if (current.searchParams.get("lang") === lang) {
+    try {
+      localStorage.setItem("blog-language", lang);
+      if (localStorage.getItem("blog-language") === lang) {
+        current.searchParams.delete("lang");
+        history.replaceState(history.state, "", current);
+      }
+    } catch {}
+    return;
+  }
+  if (lang === "zh") return;
   let manual, browser;
   try { manual=localStorage.getItem("blog-language") } catch {}
   try { browser=navigator.language } catch {}
-  if (manual === "en" || new URLSearchParams(location.search).get("lang")==="en") return;
+  if (manual === "en") return;
   if (manual==="zh" || /^zh(?:[-_]|$)/i.test(browser || "")) {
     location.replace("/zh"+${JSON.stringify(route)}+location.search+location.hash)
   }
@@ -248,12 +261,27 @@ for (const lang of ["en", "zh"]) {
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
 ${route === "/" ? '<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/art/west-lake.svg" fetchpriority="high">' : ""}
 <link rel="stylesheet" href="/style.css">${body.includes('class="katex') ? '<link rel="stylesheet" href="/math/katex.min.css">' : ""}
-<script defer src="/app.js"></script></head>
+<script defer src="/app.js?v=2"></script></head>
 <body><header><a class="brand" href="/"><img src="/art/avatar.svg" width="38" height="38" alt="">Louis Young</a>
 <nav aria-label="${pick("Main", "主导航")}">${nav.map(([href, name]) => `<a href="${href}" ${href === route ? 'aria-current="page"' : ""}>${name}</a>`).join("")}</nav>
-<a id="language" lang="${pick("zh", "en")}" href="${esc(zh ? route : "/zh" + route)}" hreflang="${pick("zh", "en")}" aria-label="${pick("切换到中文", "Switch to English")}">${pick("中文", "EN")}</a>
+<a id="language" lang="${pick("zh", "en")}" href="${esc(zh ? route : "/zh" + route)}?lang=${pick("zh", "en")}" hreflang="${pick("zh", "en")}" aria-label="${pick("切换到中文", "Switch to English")}">${pick("中文", "EN")}</a>
 <a href="/archive/#search" aria-label="${pick("Search", "搜索")}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg></a>
 <button id="theme" aria-label="${pick("Switch theme", "切换主题")}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button></header>
+<script>
+(() => {
+  const link = document.getElementById("language");
+  function syncLink() {
+    const target = new URL(link.href);
+    target.search = location.search;
+    target.searchParams.set("lang", link.hreflang);
+    target.hash = location.hash;
+    link.href = target.pathname + target.search + target.hash;
+  }
+  syncLink();
+  addEventListener("hashchange", syncLink);
+  link.addEventListener("click", syncLink);
+})();
+</script>
 <main>${body}</main>
 <footer>© ${new Date().getFullYear()} Louis Young <a href="https://github.com/louisyoungx">GitHub</a><a href="/rss.xml">RSS ↗</a></footer>
 </body></html>`;

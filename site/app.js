@@ -14,21 +14,15 @@ function changeTheme(update) {
 }
 const root = document.documentElement;
 const zh = root.lang === "zh-CN";
-const language = document.querySelector("#language");
-language.addEventListener("click", (event) => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  const target = new URL(language.href);
-  target.hash = location.hash;
-  target.search = location.search;
-  target.searchParams.delete("lang");
-  try {
-    localStorage.setItem("blog-language", zh ? "en" : "zh");
-  } catch {
-    if (zh) target.searchParams.set("lang", "en");
+// Keep English across internal links even when storage is unavailable.
+if (!zh && new URLSearchParams(location.search).get("lang") === "en") {
+  for (const link of document.querySelectorAll('a[href^="/"]:not(#language)')) {
+    if (link.origin !== location.origin || !link.pathname.endsWith("/")) continue;
+    const target = new URL(link.href);
+    target.searchParams.set("lang", "en");
+    link.href = target.href;
   }
-  location.assign(target);
-});
+}
 const media = matchMedia("(prefers-color-scheme: dark)");
 const theme = document.querySelector("#theme");
 function applyTheme() {
