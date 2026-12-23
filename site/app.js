@@ -230,8 +230,23 @@ function mount() {
 }
 
 let port;
+const translations = new Map();
+const fields = 'title,meta[name="description"],meta[property],link[rel="canonical"],link[rel="alternate"],script[type="application/ld+json"]';
+function rememberPair(doc) {
+  translations.clear();
+  const data = doc.querySelector("#translation");
+  if (!data) return;
+  const route = new URL(doc.querySelector('link[rel="canonical"]').href).pathname;
+  const alternate = new URL(doc.querySelector("#language").getAttribute("href"), location.href).pathname;
+  const head = [...doc.head.querySelectorAll(fields + ',link[rel="stylesheet"]')];
+  const body = [...doc.querySelectorAll("body > header,body > main,body > footer")];
+  translations.set(route, `<html lang="${doc.documentElement.lang}"><head>${head.map(n=>n.outerHTML).join("")}</head><body>${body.map(n=>n.outerHTML).join("")}</body></html>`);
+  translations.set(alternate, JSON.parse(data.textContent));
+  data.remove();
+}
+rememberPair(document);
 function warm(path) {
-  if (!navigator.connection?.saveData)
+  if ((!translations.has(path) || path === location.pathname) && !navigator.connection?.saveData)
     (navigator.serviceWorker?.controller || port)?.postMessage({ prefetch: path });
 }
 function warmPage() {
@@ -239,7 +254,7 @@ function warmPage() {
   const first = document.querySelector(".entry");
   if (first) warm(first.pathname);
 }
-mount();
+if (!root.dataset.translate) mount();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").then(async () => {
@@ -270,11 +285,16 @@ let sequence = 0;
 async function swap(url, push) {
   const ticket = ++sequence;
   try {
-    const cacheName = (await caches.keys()).filter(k => k.startsWith("loui-pages-")).at(-1);
-    if (!cacheName) throw Error("Cache not ready");
-    const response = await caches.match(url.pathname, { cacheName });
-    if (!response?.ok) throw Error("Cold page");
-    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    let html = translations.get(url.pathname);
+    const paired = Boolean(html);
+    if (!paired) {
+      const cacheName = (await caches.keys()).filter(k => k.startsWith("loui-pages-")).at(-1);
+      if (!cacheName) throw Error("Cache not ready");
+      const response = await caches.match(url.pathname, { cacheName });
+      if (!response?.ok) throw Error("Cold page");
+      html = await response.text();
+    }
+    const doc = new DOMParser().parseFromString(html, "text/html");
     const lang = doc.documentElement.lang === "en" ? "en" : "zh";
     const canonical = doc.querySelector('link[rel="canonical"]');
     if (!canonical || new URL(canonical.href).pathname !== url.pathname ||
@@ -289,7 +309,7 @@ async function swap(url, push) {
     }
     if (push) history.pushState(null, "", url);
     currentPath = url.pathname;
-    const fields = 'title,meta[name="description"],meta[property],link[rel="canonical"],link[rel="alternate"],script[type="application/ld+json"]';
+    if (!paired) rememberPair(doc);
     document.head.querySelectorAll(fields).forEach(node => node.remove());
     document.head.append(...doc.head.querySelectorAll(fields));
     if (doc.querySelector('link[rel="stylesheet"]') && !document.querySelector('link[href="/math/katex.min.css"]'))
@@ -298,7 +318,7 @@ async function swap(url, push) {
     for (const tag of ["header", "main", "footer"])
       document.querySelector(tag).replaceWith(doc.querySelector(tag));
     mount();
-    dispatchEvent(new Event("blog:navigate"));
+    if (!root.dataset.translate) dispatchEvent(new Event("blog:navigate"));
     const main = document.querySelector("main");
     main.tabIndex = -1;
     if (!url.hash) main.focus({ preventScroll: true });
@@ -311,12 +331,18 @@ async function swap(url, push) {
   }
 }
 
-if ("caches" in window) {
+if (root.dataset.translate) {
+  const target = new URL(location.href);
+  target.pathname = "/zh" + target.pathname;
+  history.replaceState(history.state, "", target);
+  swap(target, false).finally(() => { delete root.dataset.translate; });
+}
+if ("caches" in window || translations.size) {
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button || event.altKey || event.metaKey ||
         event.ctrlKey || event.shiftKey) return;
     const link = internalLink(event);
-    if (!link || (!port && !navigator.serviceWorker?.controller)) return;
+    if (!link || (!translations.has(link.pathname) && !port && !navigator.serviceWorker?.controller)) return;
     event.preventDefault();
     swap(new URL(link.href), true);
   });

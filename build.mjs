@@ -287,6 +287,8 @@ ${route === "/404.html" ? '<meta name="robots" content="noindex">' : `<meta prop
     if (location.pathname === "/") {
       document.documentElement.dataset.home = "zh";
       history.replaceState(history.state, "", "/zh/" + location.search + location.hash);
+    } else if (${article}) {
+      document.documentElement.dataset.translate = "zh";
     } else if (${route !== "/404.html"}) {
       location.replace("/zh"+${JSON.stringify(route)}+location.search+location.hash);
     }
@@ -294,7 +296,7 @@ ${route === "/404.html" ? '<meta name="robots" content="noindex">' : `<meta prop
 })();
 </script>
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<style>${css}</style>${body.includes('class="katex') ? '<link rel="stylesheet" href="/math/katex.min.css">' : ""}
+<style>${css} html[data-translate] body{visibility:hidden}</style>${body.includes('class="katex') ? '<link rel="stylesheet" href="/math/katex.min.css">' : ""}
 </head>
 <body><header><a class="brand" href="/"><img src="${avatar}" width="38" height="38" alt="">Louis Young</a>
 <nav aria-label="${pick("Main", "主导航")}">${nav.map(([href, name]) => `<a href="${href}" ${href === route ? 'aria-current="page"' : ""}>${name}</a>`).join("")}</nav>
@@ -490,6 +492,21 @@ home("body > script").before(
   </script>`,
 );
 write("/index.html", home.html());
+// Keep the second language inert. Its images, video and scripts must not run
+// until the reader actually opens the translation.
+for (const route of pages) {
+  if (!route.startsWith("/post/")) continue;
+  const pair = [route, "/zh" + route].map(path => {
+    const file = "dist" + path + "index.html";
+    const $ = load(read(file));
+    const payload = `<html lang="${$("html").attr("lang")}"><head>${$("head").children("title,meta[name=description],meta[property],link[rel=canonical],link[rel=alternate],link[rel=stylesheet],script[type='application/ld+json']").toString()}</head><body>${$("body").children("header,main,footer").toString()}</body></html>`;
+    return { $, file, payload };
+  });
+  pair.forEach(({ $, file }, i) => {
+    $("body > script").before(`<script id="translation" type="application/json">${JSON.stringify(pair[1-i].payload).replaceAll("<", "\\u003c")}</script>`);
+    fs.writeFileSync(file, $.html());
+  });
+}
 write("/robots.txt", "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n");
 write("/_headers", `/*
   X-Content-Type-Options: nosniff
